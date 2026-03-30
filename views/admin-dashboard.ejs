@@ -1,0 +1,485 @@
+<%- include("partials/head", { pageTitle }) %>
+<%- include("partials/header", { sessionUser, isAdmin, materialLifetimeHours }) %>
+
+<main class="page-shell">
+  <% if (flash) { %>
+    <div class="alert alert--<%= flash.type %>"><%= flash.message %></div>
+  <% } %>
+
+  <section class="hero-grid">
+    <article class="hero-card">
+      <p class="eyebrow">Nazorat markazi</p>
+      <h2>Topshiriqlar, guruhlar va analytics bitta panelda</h2>
+      <p>
+        Tizim foydalanuvchilarni yangilaydi, guruhlarni biriktiradi, topshiriqlarni
+        tarqatadi va ularni <%= materialLifetimeHours %> soat ichida avtomatik boshqaradi.
+      </p>
+
+      <div class="hero-pills">
+        <span class="status-badge status-badge--active">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"></use></svg>
+          Auto sync
+        </span>
+        <span class="status-badge status-badge--warning">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg>
+          48 soatlik deadline
+        </span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-card__icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"></use></svg>
+      </span>
+      <span>Foydalanuvchilar</span>
+      <strong><%= overview.total_users %></strong>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-card__icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"></use></svg>
+      </span>
+      <span>Faol topshiriqlar</span>
+      <strong><%= overview.active_materials %></strong>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-card__icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg>
+      </span>
+      <span>Tez yakunlanadi</span>
+      <strong><%= overview.expiring_soon %></strong>
+    </article>
+  </section>
+
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <span>Guruhlar</span>
+      <strong><%= overview.total_groups %></strong>
+    </div>
+    <div class="metric-card">
+      <span>O'qituvchilar</span>
+      <strong><%= overview.teacher_count %></strong>
+    </div>
+    <div class="metric-card">
+      <span>O'quvchilar</span>
+      <strong><%= overview.student_count %></strong>
+    </div>
+    <div class="metric-card">
+      <span>Yopilgan topshiriqlar</span>
+      <strong><%= overview.expired_materials %></strong>
+    </div>
+  </section>
+
+  <section class="content-grid content-grid--three">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">1-qadam</p>
+          <h3>Excel orqali user import</h3>
+        </div>
+        <a class="ghost-link" href="/admin/template">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+          Template
+        </a>
+      </div>
+      <p class="muted">
+        Ustunlar: <code>full_name</code>, <code>username</code>,
+        <code>password</code>, <code>role</code>, <code>group</code>.
+      </p>
+      <form class="stack-form" action="/admin/import-users" method="post" enctype="multipart/form-data">
+        <label class="field">
+          <span>Excel fayl</span>
+          <input type="file" name="excel_file" accept=".xlsx,.xls" required />
+        </label>
+        <button class="primary-button" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg>
+          Import qilish
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">2-qadam</p>
+          <h3>Userni qo'lda qo'shish</h3>
+        </div>
+      </div>
+      <form class="stack-form" action="/admin/users" method="post">
+        <label class="field">
+          <span>F.I.Sh.</span>
+          <input type="text" name="full_name" placeholder="Masalan: Dilshod Aliyev" required />
+        </label>
+        <label class="field">
+          <span>Login</span>
+          <input type="text" name="username" placeholder="Masalan: dilshod01" required />
+        </label>
+        <label class="field">
+          <span>Parol</span>
+          <input type="text" name="password" placeholder="Parol" required />
+        </label>
+        <label class="field">
+          <span>Role</span>
+          <select name="role" required>
+            <option value="student">O'quvchi</option>
+            <option value="teacher">O'qituvchi</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Guruh</span>
+          <select name="group_id" required>
+            <option value="">Guruhni tanlang</option>
+            <% groups.forEach((group) => { %>
+              <option value="<%= group.id %>"><%= group.name %></option>
+            <% }) %>
+          </select>
+        </label>
+        <button class="primary-button" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg>
+          Saqlash
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">3-qadam</p>
+          <h3>Yangi guruh qo'shish</h3>
+        </div>
+      </div>
+      <form class="stack-form" action="/admin/groups" method="post">
+        <label class="field">
+          <span>Guruh nomi</span>
+          <input type="text" name="group_name" placeholder="Masalan: 8-B" required />
+        </label>
+        <button class="primary-button" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-groups"></use></svg>
+          Guruh yaratish
+        </button>
+      </form>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel panel--wide">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">4-qadam</p>
+          <h3>Topshiriqni guruhga yuborish</h3>
+        </div>
+      </div>
+      <form class="stack-form" action="/admin/materials" method="post" enctype="multipart/form-data">
+        <label class="field">
+          <span>Topshiriq sarlavhasi</span>
+          <input type="text" name="title" placeholder="Masalan: 5-mavzu vazifasi" />
+        </label>
+        <label class="field">
+          <span>Qaysi guruhga</span>
+          <select name="group_id" required>
+            <option value="">Guruhni tanlang</option>
+            <% groups.forEach((group) => { %>
+              <option value="<%= group.id %>"><%= group.name %></option>
+            <% }) %>
+          </select>
+        </label>
+        <label class="field">
+          <span>Fayl</span>
+          <input type="file" name="material_file" required />
+        </label>
+        <button class="primary-button" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg>
+          Yuborish
+        </button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Avtomatika</p>
+          <h3>Tizim nimalarni o'zi qiladi</h3>
+        </div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"></use></svg></span>
+          <div>
+            <strong>User sync</strong>
+            <span>Excel import mavjud userni update qiladi</span>
+          </div>
+        </div>
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-groups"></use></svg></span>
+          <div>
+            <strong>Auto group</strong>
+            <span>Import paytida yangi guruh avtomatik yaratiladi</span>
+          </div>
+        </div>
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+          <div>
+            <strong>Auto expiry</strong>
+            <span>Topshiriq <%= materialLifetimeHours %> soatdan keyin user uchun yopiladi</span>
+          </div>
+        </div>
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"></use></svg></span>
+          <div>
+            <strong>Auto analytics</strong>
+            <span>Ko'rish va yuklab olish kunlik jamlanadi</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Guruhlar</p>
+          <h3>Faol guruhlar ro'yxati</h3>
+        </div>
+      </div>
+      <div class="list-grid">
+        <% if (!groups.length) { %>
+          <p class="muted">Hali guruhlar yo'q.</p>
+        <% } %>
+        <% groups.forEach((group) => { %>
+          <div class="list-card">
+            <div>
+              <strong><%= group.name %></strong>
+              <span><%= group.member_count %> ta user</span>
+            </div>
+            <span class="status-badge status-badge--neutral">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-groups"></use></svg>
+              Faol
+            </span>
+          </div>
+        <% }) %>
+      </div>
+    </article>
+
+    <article class="panel panel--wide">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Bugungi faollik</p>
+          <h3><%= today %> statistikasi</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Topshiriq</th>
+              <th>Guruh</th>
+              <th>Status</th>
+              <th>Ko'rganlar</th>
+              <th>Yuklab olganlar</th>
+              <th>Deadline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!materialStats.length) { %>
+              <tr>
+                <td colspan="6" class="muted">Hali topshiriq yuklanmagan.</td>
+              </tr>
+            <% } %>
+            <% materialStats.forEach((item) => { %>
+              <tr>
+                <td><%= item.title %></td>
+                <td><%= item.group_name %></td>
+                <td>
+                  <span class="status-badge <%= item.isExpired ? 'status-badge--expired' : item.isClosingSoon ? 'status-badge--warning' : 'status-badge--active' %>">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="<%= item.isExpired ? '#i-lock' : '#i-clock' %>"></use></svg>
+                    <%= item.statusLabel %>
+                  </span>
+                </td>
+                <td><%= item.viewers_today %></td>
+                <td><%= item.downloaders_today %></td>
+                <td><%= item.expires_at_label %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel panel--wide">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Faol topshiriqlar</p>
+          <h3>Hozir ochiq bo'lgan topshiriqlar</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sarlavha</th>
+              <th>Guruh</th>
+              <th>Yuklangan vaqti</th>
+              <th>Deadline</th>
+              <th>Qolgan vaqt</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!activeMaterials.length) { %>
+              <tr>
+                <td colspan="6" class="muted">Faol topshiriq yo'q.</td>
+              </tr>
+            <% } %>
+            <% activeMaterials.forEach((material) => { %>
+              <tr>
+                <td><%= material.title %></td>
+                <td><%= material.group_name %></td>
+                <td><%= material.created_at_label %></td>
+                <td><%= material.expires_at_label %></td>
+                <td><%= material.timeLeftLabel %></td>
+                <td>
+                  <div class="table-actions">
+                    <a class="ghost-link" href="/materials/<%= material.id %>/view" target="_blank">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"></use></svg>
+                      Ko'rish
+                    </a>
+                    <a class="ghost-link" href="/materials/<%= material.id %>/download">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+                      Yuklab olish
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Kunlik hisobot</p>
+          <h3>Oxirgi 7 kun</h3>
+        </div>
+      </div>
+      <div class="list-grid">
+        <% if (!dailyStats.length) { %>
+          <p class="muted">Hali statistika mavjud emas.</p>
+        <% } %>
+        <% dailyStats.forEach((day) => { %>
+          <div class="list-card">
+            <div>
+              <strong><%= day.event_date %></strong>
+              <span><%= day.viewers %> ta ko'rgan / <%= day.downloaders %> ta yuklab olgan</span>
+            </div>
+            <span class="status-badge status-badge--neutral">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-activity"></use></svg>
+              Hisobot
+            </span>
+          </div>
+        <% }) %>
+      </div>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel panel--wide">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Yopilgan topshiriqlar</p>
+          <h3>48 soati tugagan arxiv</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sarlavha</th>
+              <th>Guruh</th>
+              <th>Yuklangan vaqti</th>
+              <th>Yopilgan vaqti</th>
+              <th>Holat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!expiredMaterials.length) { %>
+              <tr>
+                <td colspan="5" class="muted">Hozircha arxiv topshiriq yo'q.</td>
+              </tr>
+            <% } %>
+            <% expiredMaterials.forEach((material) => { %>
+              <tr>
+                <td><%= material.title %></td>
+                <td><%= material.group_name %></td>
+                <td><%= material.created_at_label %></td>
+                <td><%= material.expires_at_label %></td>
+                <td>
+                  <span class="status-badge status-badge--expired">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"></use></svg>
+                    Yopilgan
+                  </span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Foydalanuvchilar</p>
+        <h3>Import qilingan userlar</h3>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>F.I.Sh.</th>
+            <th>Login</th>
+            <th>Role</th>
+            <th>Guruh</th>
+            <th>Biriktirish</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!users.length) { %>
+            <tr>
+              <td colspan="5" class="muted">Hali userlar yuklanmagan.</td>
+            </tr>
+          <% } %>
+          <% users.forEach((user) => { %>
+            <tr>
+              <td><%= user.full_name %></td>
+              <td><%= user.username %></td>
+              <td><%= user.role === "teacher" ? "O'qituvchi" : "O'quvchi" %></td>
+              <td><%= user.group_name %></td>
+              <td>
+                <form class="inline-form" action="/admin/users/<%= user.id %>/group" method="post">
+                  <select name="group_id" required>
+                    <% groups.forEach((group) => { %>
+                      <option value="<%= group.id %>" <%= group.id === user.group_id ? "selected" : "" %>>
+                        <%= group.name %>
+                      </option>
+                    <% }) %>
+                  </select>
+                  <button class="ghost-button" type="submit">Saqlash</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<%- include("partials/footer") %>

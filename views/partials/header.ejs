@@ -1,0 +1,39 @@
+<header class="topbar">
+  <div class="brand-block">
+    <div class="brand-mark">
+      <svg class="icon icon--brand" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="#i-spark"></use>
+      </svg>
+    </div>
+    <div>
+      <p class="eyebrow">Education Workspace</p>
+      <h1><%= isAdmin ? "Admin Dashboard" : "O'quvchi / O'qituvchi Kabineti" %></h1>
+    </div>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="automation-pill">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="#i-clock"></use>
+      </svg>
+      <span>Topshiriqlar <%= materialLifetimeHours %> soatda avtomatik yopiladi</span>
+    </div>
+
+    <button class="theme-toggle" type="button" data-theme-toggle>
+      <span class="theme-toggle__sun">Kun</span>
+      <span class="theme-toggle__moon">Tun</span>
+    </button>
+
+    <% if (sessionUser) { %>
+      <div class="user-chip">
+        <strong><%= sessionUser.fullName %></strong>
+        <span>
+          <%= isAdmin ? "Administrator" : `${sessionUser.role === "teacher" ? "O'qituvchi" : "O'quvchi"} / ${sessionUser.groupName}` %>
+        </span>
+      </div>
+      <form action="/logout" method="post">
+        <button class="ghost-button" type="submit">Chiqish</button>
+      </form>
+    <% } %>
+  </div>
+</header>

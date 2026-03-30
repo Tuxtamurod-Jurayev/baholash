@@ -1,0 +1,184 @@
+<%- include("partials/head", { pageTitle }) %>
+<%- include("partials/header", { sessionUser, isAdmin, materialLifetimeHours }) %>
+
+<main class="page-shell">
+  <% if (flash) { %>
+    <div class="alert alert--<%= flash.type %>"><%= flash.message %></div>
+  <% } %>
+
+  <section class="hero-grid">
+    <article class="hero-card">
+      <p class="eyebrow">Mening guruhim</p>
+      <h2><%= sessionUser.groupName %></h2>
+      <p>
+        Siz uchun yuborilgan topshiriqlar shu yerda ko'rinadi. Har bir topshiriq
+        joylangan vaqtdan boshlab <%= materialLifetimeHours %> soat davomida faol bo'ladi.
+      </p>
+
+      <div class="hero-pills">
+        <span class="status-badge status-badge--active">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"></use></svg>
+          Faol topshiriqlar
+        </span>
+        <span class="status-badge status-badge--warning">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg>
+          Auto deadline
+        </span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-card__icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-users"></use></svg>
+      </span>
+      <span>Role</span>
+      <strong><%= sessionUser.role === "teacher" ? "O'qituvchi" : "O'quvchi" %></strong>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-card__icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"></use></svg>
+      </span>
+      <span>Faol topshiriqlar</span>
+      <strong><%= activeMaterials.length %></strong>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-card__icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"></use></svg>
+      </span>
+      <span>Yopilganlar</span>
+      <strong><%= expiredMaterials.length %></strong>
+    </article>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel panel--wide">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Faol topshiriqlar</p>
+          <h3>Hozir ochiq bo'lgan vazifalar</h3>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sarlavha</th>
+              <th>Asl fayl</th>
+              <th>Yuklangan vaqt</th>
+              <th>Deadline</th>
+              <th>Qolgan vaqt</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!activeMaterials.length) { %>
+              <tr>
+                <td colspan="6" class="muted">Sizning guruhingiz uchun faol topshiriq yo'q.</td>
+              </tr>
+            <% } %>
+            <% activeMaterials.forEach((material) => { %>
+              <tr>
+                <td><%= material.title %></td>
+                <td><%= material.original_name %></td>
+                <td><%= material.created_at_label %></td>
+                <td><%= material.expires_at_label %></td>
+                <td><%= material.timeLeftLabel %></td>
+                <td>
+                  <div class="table-actions">
+                    <a class="ghost-link" href="/materials/<%= material.id %>/view" target="_blank">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"></use></svg>
+                      Ko'rish
+                    </a>
+                    <a class="ghost-link" href="/materials/<%= material.id %>/download">
+                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
+                      Yuklab olish
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Avtomatik nazorat</p>
+          <h3>Topshiriq qoidalari</h3>
+        </div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+          <div>
+            <strong><%= materialLifetimeHours %> soatlik muddat</strong>
+            <span>Vaqt tugagach topshiriq yopiladi</span>
+          </div>
+        </div>
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"></use></svg></span>
+          <div>
+            <strong>Ko'rish hisoblanadi</strong>
+            <span>Fayl ochilganda admin statistikaga tushadi</span>
+          </div>
+        </div>
+        <div class="feature-item feature-item--compact">
+          <span class="icon-wrap"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg></span>
+          <div>
+            <strong>Yuklab olish hisoblanadi</strong>
+            <span>Har bir download admin panelda ko'rinadi</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <p class="eyebrow">Arxiv</p>
+        <h3>Yopilgan topshiriqlar</h3>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sarlavha</th>
+            <th>Asl fayl</th>
+            <th>Yopilgan vaqt</th>
+            <th>Holat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!expiredMaterials.length) { %>
+            <tr>
+              <td colspan="4" class="muted">Hozircha yopilgan topshiriq yo'q.</td>
+            </tr>
+          <% } %>
+          <% expiredMaterials.forEach((material) => { %>
+            <tr>
+              <td><%= material.title %></td>
+              <td><%= material.original_name %></td>
+              <td><%= material.expires_at_label %></td>
+              <td>
+                <span class="status-badge status-badge--expired">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock"></use></svg>
+                  Muddati tugagan
+                </span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<%- include("partials/footer") %>
